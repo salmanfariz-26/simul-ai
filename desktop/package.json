@@ -1,0 +1,24 @@
+{
+  "name": "simul-ai-desktop",
+  "productName": "simul ai",
+  "version": "0.7.1",
+  "private": true,
+  "type": "module",
+  "main": "main.mjs",
+  "description": "Antigravity, Claude Code and Codex work on one project as a team.",
+  "author": "simul ai",
+  "homepage": "http://localhost:4870",
+  "desktopName": "simul-ai.desktop",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test app.test.mjs",
+    "try": "node --test packed.test.mjs",
+    "measure": "node measure.mjs",
+    "build": "node node.mjs && electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "playwright-core": "1.66.1"
+  }
+}

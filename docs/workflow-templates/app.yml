@@ -1,0 +1,53 @@
+# Builds the desktop apps on the systems they are for, and starts each of them there: a practice team has to finish a
+# project in it. Started by hand, or by a tag such as v0.4.0. A tag also makes a draft of a release with the installers.
+# Nobody else sees a draft until it is published by hand.
+name: Desktop app
+on:
+  workflow_dispatch:
+  push: { tags: ['v*'] }
+permissions: { contents: read }
+
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    # An app for Macs with a processor of Intel: add macos-26-intel.
+    strategy: { fail-fast: false, matrix: { os: [macos-latest, windows-latest, ubuntu-latest] } }
+    defaults: { run: { working-directory: desktop } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26, cache: npm, cache-dependency-path: desktop/package-lock.json }
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update && sudo apt-get install -y bubblewrap socat xvfb
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: npm ci
+      - run: npm run build
+      - if: runner.os == 'Linux'
+        run: xvfb-run -a npm test && xvfb-run -a npm run try
+      - if: runner.os != 'Linux'
+        run: npm test && npm run try
+      - uses: actions/upload-artifact@v7
+        with:
+          name: simul-ai-${{ runner.os }}
+          path: |
+            desktop/dist/simul-ai-*.dmg
+            desktop/dist/simul-ai-*.exe
+            desktop/dist/simul-ai-*.AppImage
+            desktop/dist/simul-ai-*.deb
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+
+  draft:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { path: apps, merge-multiple: true }
+      - run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "simul ai $GITHUB_REF_NAME" --notes-file CHANGES.md apps/*
+        env: { GH_TOKEN: '${{ github.token }}' }

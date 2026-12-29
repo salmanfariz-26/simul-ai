@@ -1,0 +1,36 @@
+# The tests of simul ai. They use stand-ins for the agents, so no AI is asked and no key is needed.
+name: Tests
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: 'tests-${{ github.ref }}', cancel-in-progress: true }
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy: { fail-fast: false, matrix: { node: [22, 26] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: '${{ matrix.node }}' }
+      # Generated code only runs in a locked box. Ubuntu lets no program make one that has no permission for it.
+      - run: |
+          sudo apt-get update && sudo apt-get install -y bubblewrap socat
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: npm test
+
+  # In a private repository these two use up the included minutes of an account up to ten times as fast, so there they
+  # only run when somebody starts them by hand. In a public one they cost nothing.
+  others:
+    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy: { fail-fast: false, matrix: { os: [macos-latest, windows-latest] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
+      - run: npm test

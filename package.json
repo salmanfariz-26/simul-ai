@@ -1,0 +1,15 @@
+{
+  "name": "simul-ai",
+  "version": "0.7.1",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Google Antigravity, Claude Code and OpenAI Codex work on one project together, as one team.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "test:real": "node --test test/real/*.test.mjs",
+    "trial": "node trial/index.mjs"
+  }
+}

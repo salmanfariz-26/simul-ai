@@ -1,0 +1,60 @@
+# How the apps are put together: npm run build
+# Three parts go into each of them: the window (this folder), simul ai itself (the folder above), and the official Node.
+appId: local.simul-ai
+productName: simul ai
+artifactName: simul-ai-${version}-${os}-${arch}.${ext}
+directories: { output: dist, buildResources: build }
+npmRebuild: false
+# This AppImage also starts where the old FUSE library is missing, as on Ubuntu.
+toolsets: { appimage: 1.0.3 }
+electronLanguages: [en, en-US]
+files: [main.mjs, preload.cjs, wait.html, build/icon.png, package.json]
+extraResources:
+  - from: ..
+    to: simul-ai
+    filter: [server.mjs, files.mjs, package.json, LICENSE, 'server/**', 'agents/**', 'team/**', 'link/**', 'box/**', 'classroom/**', 'example/**', 'public/**']
+  - from: vendor/${os}-${arch}
+    to: node
+
+# What Electron can do and this app never needs is switched off in the program itself.
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  grantFileProtocolExtraPrivileges: false
+  resetAdHocDarwinSignature: true
+
+mac:
+  category: public.app-category.developer-tools
+  icon: build/icon-mac.png
+  target: [dmg, zip]
+  # Without a certificate of Apple the app is signed without a name. It then opens on the Mac that built it. Others have
+  # to allow it in the settings of their Mac. With a certificate: CSC_NAME, and "hardenedRuntime: true" with entitlements.
+  identity: '-'
+  hardenedRuntime: false
+  # The Node that comes along keeps the signature of its makers.
+  signIgnore: ['/Contents/Resources/(node|simul-ai)/']
+  extendInfo:
+    NSLocalNetworkUsageDescription: simul ai connects to another computer of yours when you invite it. It never looks for computers by itself.
+    NSDesktopFolderUsageDescription: Your agents work on the project folder that you chose.
+    NSDocumentsFolderUsageDescription: Your agents work on the project folder that you chose.
+    NSDownloadsFolderUsageDescription: Your agents work on the project folder that you chose.
+
+win:
+  icon: build/icon.png
+  target: nsis
+nsis: { oneClick: true, perMachine: false }
+
+linux:
+  icon: build/icons
+  category: Development
+  executableName: simul-ai
+  syncDesktopName: true
+  synopsis: Coding agents that work as a team
+  maintainer: simul ai <simul-ai@localhost>
+  target: [AppImage, deb]
+deb:
+  recommends: [git, bubblewrap, socat]
+publish: null
