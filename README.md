@@ -21,9 +21,13 @@ In the second live trial, three signed-in agents built a task manager in **4 min
 
 That run used 292,497 tokens against a 300,000-token budget. Antigravity requested Gemini, but the responding model could not be independently confirmed. Whether the team consistently beats a single model on speed, cost or defects remains an open question. See the [engineering report](docs/report.md#the-second-live-run) for the results and limitations.
 
-![A project in simul ai: what the three developers say to each other, and above it the way to each one, to the parts, the files and the tests.](docs/workspace.png)
+## Desktop preview
 
-*This is the practice run that comes with simul ai. Its three developers follow a script, so no AI is asked and it costs nothing. The messages, the files, the tests and the mistake they find are real.*
+These screenshots show the Task Manager practice run in a newer desktop build than v0.7.1. The agents follow a script, so the demo makes no live AI calls.
+
+| How the team splits the work | How the agents share details |
+| --- | --- |
+| [![Claude Code handles storage, Antigravity builds the page and Codex writes tests](docs/Simul-AI-01-Tasks.jpg)](docs/Simul-AI-01-Tasks.jpg) | [![Antigravity asks about the tasks API and Claude Code shares the endpoints and fields](docs/Simul-AI-02-Conversation.jpg)](docs/Simul-AI-02-Conversation.jpg) |
 
 ## Try it in two minutes
 
